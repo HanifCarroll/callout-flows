@@ -1,0 +1,45 @@
+@import "tailwindcss";
+@import "@xyflow/react/dist/style.css";
+
+html,
+body,
+#root {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+  overflow-x: clip;
+  overscroll-behavior-x: none;
+}
+
+@keyframes pinPulse {
+  0% { transform: translate(-50%, -50%) scale(1); opacity: 0.7; }
+  70% { transform: translate(-50%, -50%) scale(1.9); opacity: 0; }
+  100% { transform: translate(-50%, -50%) scale(1.9); opacity: 0; }
+}
+
+.pin-halo {
+  animation: pinPulse 1.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.flow-node-card {
+  contain: layout style paint;
+}
+
+@media (hover: hover) {
+  .react-flow__edge-path {
+    transition: opacity 220ms ease, stroke 220ms ease;
+  }
+
+  .react-flow__node {
+    transition: opacity 220ms ease;
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

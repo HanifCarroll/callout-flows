@@ -1,0 +1,26 @@
+{
+  "expo": {
+    "name": "Callout",
+    "slug": "callout",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "scheme": "callout",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.hanifcarroll.callout",
+      "icon": "./assets/icon.png"
+    },
+    "android": {
+      "package": "com.hanifcarroll.callout",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundColor": "#0F172A"
+      }
+    },
+    "plugins": [
+      "expo-router"
+    ]
+  }
+}
