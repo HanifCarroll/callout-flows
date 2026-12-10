@@ -13,7 +13,8 @@ Public portfolio showcase of an interactive mobile screen and user-flow review m
 ## Public Inline Comment Pins (`localStorage` Sandbox)
 - Storage key: `callout_demo_pins_v1` in browser `localStorage` (falls back gracefully to in-memory state if `localStorage` is unavailable or malformed).
 - Seeded with 6 realistic review pins across iOS, Android, and App Icons (including photo-gate, gloved-hand tap target, gate-code pinning, signature clear action, SMS preview, and Option B icon contrast feedback).
-- Supports creating pins (`x: 0..100`, `y: 0..100` on `ios` or `android`), threaded replies, resolve/reopen toggles, deletions, deep links (`?screen=...&platform=...&pin=...`), and a one-click **Reset demo** restore.
+- Supports creating pins (`x: 0..100`, `y: 0..100` on `ios` or `android`), threaded replies, resolve/reopen toggles, deletions, deep links (`?mode=...&journey=...&step=...&platform=...&q=...&screen=...&screenPlatform=...&pin=...`), and a one-click **Reset demo** restore.
+- **Shared viewer package:** Uses `@hanifcarroll/flow-map-viewer` (`github:HanifCarroll/flow-map-viewer#v0.1.0`) for Flow Map (with slim dark phone bezels and interactive MiniMap), Walkthrough, All Screens, App Icons comparison, `PinDrawer`, ELK layout, and `nuqs` URL state.
 
 ## Mobile App (`mobile/`) — 9 Screens Across 3 Journeys
 1. **Today’s Route (`todays-route`)**: `route-today` -> `job-details` -> `job-on-site`

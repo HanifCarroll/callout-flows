@@ -12,9 +12,7 @@
     "cf-typegen": "bunx wrangler types"
   },
   "dependencies": {
-    "@xyflow/react": "^12.6.0",
-    "elkjs": "^0.10.0",
-    "lucide-react": "^0.511.0",
+    "@hanifcarroll/flow-map-viewer": "github:HanifCarroll/flow-map-viewer#v0.1.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"
   },
