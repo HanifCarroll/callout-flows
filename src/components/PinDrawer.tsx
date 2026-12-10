@@ -5,7 +5,6 @@ import type { CommentPin } from "../lib/pinsStore";
 import { PhoneFrame } from "./PhoneFrame";
 
 const AUTHOR_STORAGE_KEY = "callout_flows_author";
-const QUICK_AUTHORS = ["Carla (Ops)", "Devon (Tech)", "Ray (Owner)"];
 
 interface PinDrawerProps {
   screenId: string;
@@ -52,13 +51,12 @@ export function PinDrawer({
 
   const [author, setAuthor] = useState(() => {
     try {
-      return localStorage.getItem(AUTHOR_STORAGE_KEY) || "";
+      return localStorage.getItem(AUTHOR_STORAGE_KEY)?.trim() || "Guest";
     } catch {
-      return "";
+      return "Guest";
     }
   });
   const [editingAuthor, setEditingAuthor] = useState(false);
-  const [customAuthorMode, setCustomAuthorMode] = useState(false);
   const [body, setBody] = useState("");
   const [replyText, setReplyText] = useState("");
   const [justSaved, setJustSaved] = useState(false);
@@ -76,44 +74,43 @@ export function PinDrawer({
   }, [pendingCoords, onPlatformChange]);
 
   useEffect(() => {
-    if (autoFocusComposer && author) {
+    if (autoFocusComposer && !editingAuthor) {
       composerRef.current?.focus();
     }
-  }, [autoFocusComposer, author, screenId]);
+  }, [autoFocusComposer, screenId]);
 
   const screenPins = pins.filter((p) => p.screenId === screenId && p.platform === platform);
   const otherPlatformCount = pins.filter((p) => p.screenId === screenId && p.platform !== platform).length;
 
-  function persistAuthor(name: string, collapse = true) {
-    setAuthor(name);
-    if (name.trim()) {
-      try {
-        localStorage.setItem(AUTHOR_STORAGE_KEY, name.trim());
-      } catch {
-        // Ignore
+  function commitAuthor(nextName: string, collapse = true) {
+    const trimmed = nextName.trim();
+    const resolved = trimmed || "Guest";
+    setAuthor(resolved);
+    try {
+      if (trimmed && trimmed !== "Guest") {
+        localStorage.setItem(AUTHOR_STORAGE_KEY, trimmed);
+      } else {
+        localStorage.removeItem(AUTHOR_STORAGE_KEY);
       }
-      if (collapse) {
-        setEditingAuthor(false);
-        setCustomAuthorMode(false);
-      }
-      setError("");
+    } catch {
+      // Ignore
     }
+    if (collapse) {
+      setEditingAuthor(false);
+    }
+    setError("");
   }
 
   function submitNewComment(e?: FormEvent) {
     e?.preventDefault();
-    if (!author.trim()) {
-      setError("Pick your name below first.");
-      setEditingAuthor(true);
-      return;
-    }
     if (!body.trim()) {
       setError("Write a comment before posting.");
       composerRef.current?.focus();
       return;
     }
+    const resolvedAuthor = author.trim() || "Guest";
     setError("");
-    persistAuthor(author, true);
+    commitAuthor(resolvedAuthor, true);
     const coords =
       pendingCoords && pendingCoords.platform === platform
         ? { x: pendingCoords.x, y: pendingCoords.y, platform: pendingCoords.platform }
@@ -123,7 +120,7 @@ export function PinDrawer({
       platform: coords.platform,
       x: coords.x,
       y: coords.y,
-      author: author.trim(),
+      author: resolvedAuthor,
       body: body.trim(),
     });
     setBody("");
@@ -143,13 +140,14 @@ export function PinDrawer({
 
   function submitReply(e: FormEvent, pinId: string) {
     e.preventDefault();
-    if (!author.trim() || !replyText.trim()) {
-      setError("Pick your name and type a reply.");
+    if (!replyText.trim()) {
+      setError("Type a reply before posting.");
       return;
     }
+    const resolvedAuthor = author.trim() || "Guest";
     setError("");
-    persistAuthor(author, true);
-    onAddReply(pinId, author.trim(), replyText.trim());
+    commitAuthor(resolvedAuthor, true);
+    onAddReply(pinId, resolvedAuthor, replyText.trim());
     setReplyText("");
   }
 
@@ -167,7 +165,7 @@ export function PinDrawer({
   const title = screen?.title ?? launcher?.title ?? screenId;
   const customImageSrc = launcher ? (platform === "ios" ? launcher.iosSrc : launcher.androidSrc) : undefined;
   const hasActiveSpot = Boolean(pendingCoords && pendingCoords.platform === platform);
-  const showNamePicker = !author.trim() || editingAuthor;
+  const displayAuthor = author.trim() || "Guest";
 
   return (
     <>
@@ -369,31 +367,17 @@ export function PinDrawer({
                         onClick={(e) => e.stopPropagation()}
                         className="mt-2.5 space-y-2 border-t border-slate-200/80 pt-2.5"
                       >
-                        {!author && (
-                          <div className="flex flex-wrap gap-1.5">
-                            {QUICK_AUTHORS.map((name) => (
-                              <button
-                                key={name}
-                                type="button"
-                                onClick={() => persistAuthor(name, true)}
-                                className="rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100"
-                              >
-                                {name}
-                              </button>
-                            ))}
-                          </div>
-                        )}
                         <div className="flex gap-1.5">
                           <input
                             type="text"
                             value={replyText}
                             onChange={(e) => setReplyText(e.target.value)}
-                            placeholder={author ? `Reply as ${author}…` : "Select your name above to reply…"}
+                            placeholder={`Reply as ${displayAuthor}…`}
                             className="flex-1 rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-base outline-none focus:border-slate-900 sm:py-1.5 sm:text-xs"
                           />
                           <button
                             type="submit"
-                            disabled={!replyText.trim() || !author.trim()}
+                            disabled={!replyText.trim()}
                             className="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-40"
                           >
                             Reply
@@ -413,70 +397,48 @@ export function PinDrawer({
           onSubmit={(e) => submitNewComment(e)}
           className="shrink-0 space-y-2 border-t border-slate-200 bg-slate-50/95 px-4 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-5"
         >
-          {showNamePicker ? (
-            <div className="space-y-1.5">
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="text-[11px] font-semibold text-slate-600">Your name:</span>
-                {QUICK_AUTHORS.map((name) => (
-                  <button
-                    key={name}
-                    type="button"
-                    onClick={() => {
-                      persistAuthor(name, true);
-                      composerRef.current?.focus();
-                    }}
-                    className={[
-                      "min-h-[30px] rounded-full px-3 py-1 text-xs font-semibold transition-colors",
-                      author === name
-                        ? "bg-slate-900 text-white"
-                        : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-100",
-                    ].join(" ")}
-                  >
-                    {name}
-                  </button>
-                ))}
-                <button
-                  type="button"
-                  onClick={() => setCustomAuthorMode((v) => !v)}
-                  className="min-h-[30px] rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-600 hover:bg-slate-100"
-                >
-                  Other
-                </button>
-              </div>
-              {customAuthorMode && (
-                <div className="flex gap-1.5">
-                  <input
-                    type="text"
-                    value={author}
-                    onChange={(e) => persistAuthor(e.target.value, false)}
-                    placeholder="Type your name…"
-                    maxLength={60}
-                    autoFocus
-                    className="flex-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-base outline-none focus:border-slate-900 sm:text-xs"
-                  />
-                  {author.trim() && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setEditingAuthor(false);
-                        setCustomAuthorMode(false);
-                        composerRef.current?.focus();
-                      }}
-                      className="rounded-lg bg-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-300"
-                    >
-                      Done
-                    </button>
-                  )}
-                </div>
-              )}
+          {editingAuthor ? (
+            <div className="flex items-center gap-1.5">
+              <input
+                type="text"
+                value={author}
+                onChange={(e) => setAuthor(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    commitAuthor(author);
+                    composerRef.current?.focus();
+                  } else if (e.key === "Escape") {
+                    e.preventDefault();
+                    commitAuthor(author);
+                  }
+                }}
+                placeholder="Your name…"
+                maxLength={60}
+                autoFocus
+                className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-base outline-none focus:border-slate-900 sm:text-xs"
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  commitAuthor(author);
+                  composerRef.current?.focus();
+                }}
+                className="shrink-0 rounded-lg bg-slate-200 px-3 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-300 sm:py-1.5"
+              >
+                Done
+              </button>
             </div>
           ) : (
-            <div className="flex items-center justify-between gap-2 text-[11px] text-slate-500">
+            <div className="flex items-center justify-between gap-2 text-xs text-slate-500">
               <span>
-                Commenting as <strong className="text-slate-800">{author}</strong>{" "}
+                Posting as <strong className="text-slate-800">{displayAuthor}</strong>{" "}
                 <button
                   type="button"
-                  onClick={() => setEditingAuthor(true)}
+                  onClick={() => {
+                    if (displayAuthor === "Guest") setAuthor("");
+                    setEditingAuthor(true);
+                  }}
                   className="ml-1 font-semibold text-slate-900 underline hover:text-amber-700"
                 >
                   Change
