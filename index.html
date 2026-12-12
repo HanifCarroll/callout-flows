@@ -3,21 +3,64 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Callout — Interactive Mobile Screen & Flow Viewer</title>
+    <title>Callout — Interactive Mobile Screen &amp; Flow Viewer</title>
     <meta
       name="description"
-      content="Interactive iOS and Android screen viewer, user-flow map, motion clips, app icon comparison, and inline review pins for Callout (Field Dispatch & Job Check-In)."
+      content="Interactive iOS and Android screen viewer, user-flow map, motion clips, app icon comparison, and inline review pins for Callout."
     />
-    <meta property="og:title" content="Callout — Interactive Mobile Screen & Flow Viewer" />
+    <link rel="canonical" href="https://demo-map.hanifcarroll.com/" />
+    <meta property="og:site_name" content="Callout Flow Viewer" />
+    <meta property="og:title" content="Callout — Interactive Mobile Screen &amp; Flow Viewer" />
     <meta
       property="og:description"
-      content="Review every iOS and Android screen, walk through user journeys, compare app icons, and drop inline feedback pins from any browser."
+      content="Interactive iOS and Android screen viewer, user-flow map, motion clips, app icon comparison, and inline review pins for Callout."
     />
     <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://demo-map.hanifcarroll.com/" />
+    <meta property="og:image" content="https://demo-map.hanifcarroll.com/og-card.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Callout interactive mobile screen and user-flow map viewer" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Callout — Interactive Mobile Screen &amp; Flow Viewer" />
+    <meta
+      name="twitter:description"
+      content="Interactive iOS and Android screen viewer, user-flow map, motion clips, app icon comparison, and inline review pins for Callout."
+    />
+    <meta name="twitter:image" content="https://demo-map.hanifcarroll.com/og-card.png" />
     <link rel="icon" type="image/png" href="/callout-icon.png" />
   </head>
   <body class="bg-slate-50 text-slate-900 antialiased">
-    <div id="root"></div>
+    <div id="root">
+      <main class="mx-auto max-w-3xl px-6 py-12 text-slate-800">
+        <h1 class="text-2xl font-bold text-slate-950">Callout — Interactive Mobile Screen &amp; Flow Viewer</h1>
+        <p class="mt-4">
+          Explore the interactive iOS and Android review workspace for Callout, a synthetic field dispatch and job
+          check-in mobile app built with Expo Router and React Native. Instead of passing static screenshots over chat,
+          reviewers can inspect every mobile screen side by side, follow connected user journeys, compare app icon
+          directions, watch transition motion clips, and drop inline feedback pins directly in the browser.
+        </p>
+        <h2 class="mt-6 text-lg font-semibold text-slate-950">What you can inspect in this viewer</h2>
+        <p class="mt-2">
+          The workspace organizes 18 full-resolution iOS and Android screen captures across 9 app views and 3 core
+          workflows: Today&apos;s Route, Job Completion, and Dispatch &amp; Alerts. Each workflow shows genuine platform
+          differences between Cupertino headers, segmented controls, and bottom sheets on iOS and Material 3 top bars,
+          filter chips, and navigation pills on Android.
+        </p>
+        <p class="mt-2">
+          In the Flow Map view, you can pan, zoom, filter by journey, jump from the interactive minimap, and step
+          through the field workflow from route stop selection to required before-and-after job photos, customer
+          signature capture, and the animated Job Signed Off completion state. In the All Screens and App Icons views,
+          you can compare launcher icon options on live iPhone and Android home screens and record review threads saved
+          locally in your browser.
+        </p>
+        <nav class="mt-6 flex flex-wrap gap-4 text-sm font-medium underline" aria-label="Related links">
+          <a href="https://www.hanifcarroll.com/projects/callout-flows/">Read the Callout case study</a>
+          <a href="https://www.hanifcarroll.com/">Hanif Carroll portfolio</a>
+          <a href="https://github.com/HanifCarroll/callout-flows">Source code on GitHub</a>
+        </nav>
+      </main>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

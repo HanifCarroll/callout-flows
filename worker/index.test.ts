@@ -71,4 +71,23 @@ describe("callout-flows public worker", () => {
     );
     expect(rejected.status).toBe(405);
   });
+
+  it("serves canonical, complete Open Graph metadata, description <= 155 chars, outgoing links, and og-card.png", async () => {
+    const res = await SELF.fetch("https://demo-map.hanifcarroll.com/");
+    expect(res.status).toBe(200);
+    const html = await res.text();
+    expect(html).toContain('<link rel="canonical" href="https://demo-map.hanifcarroll.com/" />');
+    expect(html).toContain('<meta property="og:type" content="website" />');
+    expect(html).toContain('<meta property="og:url" content="https://demo-map.hanifcarroll.com/" />');
+    expect(html).toContain('<meta property="og:image" content="https://demo-map.hanifcarroll.com/og-card.png" />');
+    expect(html).toContain('href="https://www.hanifcarroll.com/projects/callout-flows/"');
+    const descMatch = html.match(/<meta\s+name="description"\s+content="([^"]*)"/);
+    expect(descMatch).not.toBeNull();
+    expect((descMatch?.[1] ?? "").length).toBeGreaterThan(0);
+    expect((descMatch?.[1] ?? "").length).toBeLessThanOrEqual(155);
+
+    const ogImg = await SELF.fetch("https://demo-map.hanifcarroll.com/og-card.png");
+    expect(ogImg.status).toBe(200);
+    expect(ogImg.headers.get("Content-Type")).toContain("image/png");
+  });
 });

@@ -103,6 +103,12 @@ export default function App() {
             <span className="hidden rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold text-amber-300 ring-1 ring-amber-400/30 xl:inline-flex">
               Public Demo
             </span>
+            <a
+              href="https://www.hanifcarroll.com/projects/callout-flows/"
+              className="hidden items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium text-slate-300 underline decoration-slate-500 underline-offset-2 transition hover:text-white hover:decoration-amber-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 sm:inline-flex"
+            >
+              Case study ↗
+            </a>
           </div>
         </div>
       }
