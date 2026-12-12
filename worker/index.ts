@@ -1,4 +1,5 @@
 import type { Env } from "./env";
+import { PROXY_PREFIX, proxyPosthogRequest } from "./posthogProxy";
 
 function applyStandardHeaders(headers: Headers, pathname: string) {
   headers.set("X-Content-Type-Options", "nosniff");
@@ -12,6 +13,10 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     const { pathname } = url;
+
+    if (pathname === PROXY_PREFIX || pathname.startsWith(`${PROXY_PREFIX}/`)) {
+      return proxyPosthogRequest(request);
+    }
 
     if (pathname === "/api/health" && request.method === "GET") {
       return new Response(
